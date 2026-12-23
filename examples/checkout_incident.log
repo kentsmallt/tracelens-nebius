@@ -1,0 +1,8 @@
+2026-12-23T14:21:02.114Z INFO  [checkout-api] pod=checkout-7f9b8c db=postgresql://app_rw:Sup3rS3cretDbPass!@pg-prod.internal:5432/orders latency=48ms status=200
+2026-12-23T14:21:44.892Z WARN  [pgbouncer] pool=orders_tx active=94/100 waiting=18 client_wait_latency=420ms
+2026-12-23T14:22:01.005Z ERROR [checkout-api] Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzkwMjEifQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+2026-12-23T14:22:01.318Z ERROR [checkout-api] timeout acquiring connection from pool orders_tx (max_connections=100) duration=3120ms status=503 customer=alice.chen@example.com
+2026-12-23T14:22:02.041Z ERROR [checkout-api] aws_key=AKIAIOSFODNN7EXAMPLE upstream timed out after duration=4480ms HTTP/1.1 503 Service Unavailable
+2026-12-23T14:22:03.519Z ERROR [checkout-api] timeout acquiring connection from pool orders_tx duration=4820ms status=503
+2026-12-23T14:22:04.102Z FATAL [ingress-envoy] circuit breaker open for cluster checkout-api p99=4820ms status=503
+2026-12-23T14:22:05.887Z ERROR [checkout-api] idle-in-transaction session count=61 held by deploy sha=9f3a1c2 duration=4910ms status=503

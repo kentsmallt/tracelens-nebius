@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracelens-nebius"
+version = "1.0.0"
+description = "Multimodal Visual Incident & Architecture Forensic Debugger powered by Nebius Token Factory and NVIDIA Nemotron 3.5 Super VL"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "HAN JIANG", email = "0xnut6@mail.grokbot.com"}]
+keywords = ["nebius", "nemotron", "observability", "incident-response", "multimodal", "ai-agent"]
+
+[project.scripts]
+tracelens = "tracelens.cli:main"

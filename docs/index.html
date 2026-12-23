@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraceLens — Multimodal Incident Debugger on Nebius Token Factory</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">TL</div>
+      <div>
+        <h1>TraceLens</h1>
+        <div class="subtitle">Multimodal Visual Incident &amp; Architecture Forensic Debugger</div>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill neb">Nebius Token Factory Direct API</span>
+      <span class="pill nv">NVIDIA Nemotron 3.5 Super VL (121B · 1M ctx)</span>
+      <span class="pill">Local Secret Scrubber</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="scenario-bar">
+      <div class="scenario-buttons">
+        <button class="active" data-scenario="checkout_503">1. Checkout 503 Cascade</button>
+        <button data-scenario="gpu_oom">2. GPU Inference OOMKill</button>
+        <button data-scenario="auth_skew">3. Edge Auth Clock Skew</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <label class="btn sm" style="display:inline-flex;align-items:center;gap:6px;">
+          Upload Screenshot
+          <input id="imageUpload" type="file" accept="image/*" style="display:none;" />
+        </label>
+        <button id="toggleAnnotations" class="sm active">Visual Callouts: ON</button>
+        <button id="exportMdBtn" class="sm">Export Postmortem (.md)</button>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2>Visual Evidence <span id="visualBadge" class="badge info">Grafana + PgBouncer Pool</span></h2>
+          <span class="badge ok">Multimodal image_url Ready</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="evidenceCanvas" width="900" height="460"></canvas>
+        </div>
+        <div class="upload-row">
+          <span id="visualCaption">Checkout API p99 latency &amp; PostgreSQL PgBouncer pool saturation dashboard.</span>
+          <span id="imageSizeInfo" style="font-family:var(--mono);">900x460 PNG</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Production Logs &amp; Local Secret Scrubber</h2>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span id="redactionBadge" class="badge ok">0 secrets scrubbed</span>
+            <button id="toggleSanitized" class="sm active">View: Sanitized</button>
+          </div>
+        </div>
+        <textarea id="logInput" class="log-box" spellcheck="false"></textarea>
+        <div class="sig-list" id="signaturePills"></div>
+        <div class="kpi-strip">
+          <div class="kpi">
+            <div class="label">Errors / Lines</div>
+            <div class="val" id="kpiErrors">0 / 0</div>
+            <div class="sub" id="kpiHttp">HTTP 5xx: 0</div>
+          </div>
+          <div class="kpi">
+            <div class="label">p95 / p99 Latency</div>
+            <div class="val" id="kpiLatency">--</div>
+            <div class="sub" id="kpiMaxLat">Max: --</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Input Tokens</div>
+            <div class="val" id="kpiTokens">0</div>
+            <div class="sub" id="kpiCtxPct">0.00% of 1M ctx</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Nebius Est. Cost</div>
+            <div class="val" id="kpiCost">$0.0000</div>
+            <div class="sub" id="kpiCachedCost">Cached: $0.0000</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px;">
+            <span>Nemotron 3.5 Super VL Context Budget (1,000,000 tokens)</span>
+            <span id="ctxLabel">0 / 1,000,000</span>
+          </div>
+          <div class="ctx-bar-bg"><div id="ctxBarFill" class="ctx-bar-fill" style="width:2%;"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>Nebius Token Factory Execution &amp; Structured Root-Cause Analysis</h2>
+        <span id="runStatus" class="badge info">Ready</span>
+      </div>
+
+      <div class="exec-bar">
+        <input id="apiKeyInput" class="key-input" type="password" placeholder="Optional: NEBIUS_API_KEY (kept in memory only; calls api.tokenfactory.nebius.com/v1/chat/completions)" />
+        <select id="modeSelect" class="mode-select">
+          <option value="walkthrough">Interactive Walkthrough (No API Key Needed)</option>
+          <option value="live_direct">Live Nebius Token Factory API (Direct Browser)</option>
+          <option value="live_local">Live via Local Python Proxy (tracelens serve)</option>
+        </select>
+        <button id="runRcaBtn" class="primary">Run Multimodal RCA</button>
+      </div>
+
+      <div class="tabs">
+        <button class="sm active" data-tab="tab-rca">Structured RCA</button>
+        <button class="sm" data-tab="tab-tools">Agentic Tool Calls (3)</button>
+        <button class="sm" data-tab="tab-runbook">Remediation Runbook</button>
+        <button class="sm" data-tab="tab-payload">Nebius API Payload &amp; curl</button>
+      </div>
+
+      <div id="tab-rca" class="tab-panel active">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+          <span id="rcaSeverity" class="badge sev1">SEV-1</span>
+          <strong id="rcaTitle" style="font-size:16px;">--</strong>
+          <span id="rcaConfidence" class="badge ok">Confidence: 96%</span>
+        </div>
+        <p id="rcaSummary" style="margin:0 0 14px;color:#cbd5e1;"></p>
+
+        <h3 style="margin:0 0 8px;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;">Visual &harr; Log Cross-Reference (Nemotron 3.5 Super VL)</h3>
+        <table class="corr-table">
+          <thead>
+            <tr><th>Visual Cue in Screenshot</th><th>Sanitized Log Evidence</th><th>Forensic Inference</th></tr>
+          </thead>
+          <tbody id="corrBody"></tbody>
+        </table>
+
+        <h3 style="margin:16px 0 8px;font-size:13px;color:var(--accent);text-transform:uppercase;letter-spacing:0.04em;">Root-Cause Causal Chain</h3>
+        <ol id="causalChain" style="margin:0;padding-left:20px;color:#dbeafe;"></ol>
+      </div>
+
+      <div id="tab-tools" class="tab-panel">
+        <p style="margin:0 0 10px;font-size:13px;color:var(--muted);">Multi-step deterministic tools invoked during the Nemotron 3.5 Super VL forensic loop:</p>
+        <div id="toolTraceContainer"></div>
+      </div>
+
+      <div id="tab-runbook" class="tab-panel">
+        <div id="runbookContainer"></div>
+        <h3 style="margin:14px 0 6px;font-size:13px;color:var(--emerald);text-transform:uppercase;letter-spacing:0.04em;">Post-Fix Verification Checks</h3>
+        <ul id="verifyList" style="margin:0;padding-left:20px;color:#d1fae5;"></ul>
+      </div>
+
+      <div id="tab-payload" class="tab-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px;">
+          <span style="font-size:12px;color:var(--muted);">Exact request sent to <code>POST https://api.tokenfactory.nebius.com/v1/chat/completions</code></span>
+          <button id="copyCurlBtn" class="sm">Copy curl Command</button>
+        </div>
+        <pre id="payloadPreview" class="code-block"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Built for the <strong>Nebius AI Builder Hackathon</strong> (NVIDIA Nemotron 3.5 Super VL Track) &middot; MIT Open Source &middot;
+    <a href="https://github.com/kentsmallt/tracelens-nebius" target="_blank" rel="noopener">github.com/kentsmallt/tracelens-nebius</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
