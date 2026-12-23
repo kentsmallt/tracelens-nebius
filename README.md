@@ -4,6 +4,8 @@
 
 **Live Interactive Workbench:** [https://kentsmallt.github.io/tracelens-nebius/](https://kentsmallt.github.io/tracelens-nebius/)
 
+![TraceLens Multimodal Incident Workbench](assets/01-workbench-hero.png)
+
 During production incidents, engineers rarely debug from text logs alone—they stare at Grafana latency cliffs, Kubernetes GPU VRAM charts, flamegraphs, or broken UI screenshots alongside thousands of lines of noisy logs full of leaked credentials.
 
 **TraceLens** pairs a deterministic **local pre-flight forensic engine** (secret/PII redaction, latency percentile extraction, signature detection, and Nebius token/cost budgeting) with direct multimodal reasoning on **Nebius Token Factory** using **NVIDIA Nemotron 3.5 Super VL** (`nvidia/Nemotron-3.5-Super-VL`, 121B parameters, 1M context window).
